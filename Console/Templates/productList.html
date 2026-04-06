@@ -1,0 +1,972 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Bootstrap 5.0 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<body class="bg-light">
+<!-- Top Navigation -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom border-2 border-primary">
+    <div class="container-fluid px-4">
+        <span class="navbar-brand fw-bold text-primary">PRODUCTS LIST</span>
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+                <li class="nav-item"><span class="nav-link text-dark">DASHBOARD</span></li>
+                <li class="nav-item"><span class="nav-link fw-bold text-primary">PRODUCTS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">SERVICES</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ORDERS</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">CONTACT</span></li>
+                <li class="nav-item"><span class="nav-link text-dark">ADMIN</span></li>
+<!--                <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'login' %}" class="btn btn-primary">Login</a></span></li>-->
+<!--                <li class="nav-item"><span class="nav-link text-dark"><a href="{% url 'register' %}" class="btn btn-primary">Register</a></span></li>-->
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Container -->
+<div class="container-fluid bg-light">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-1 p-0 border-end border-primary bg-white">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item bg-light">MAIN MENU</div>
+                <div class="list-group-item text-dark">Dashboard</div>
+                <div class="list-group-item text-primary fw-bold bg-light">Products</div>
+                <div class="list-group-item text-dark">Services</div>
+                <div class="list-group-item text-dark">Orders</div>
+                <div class="list-group-item text-dark">Contact</div>
+                <div class="list-group-item text-dark">Settings</div>
+            </div>
+        </div>
+        <!-- Content -->
+        <div class="col-md-11 p-4 bg-light">
+            <h2 class="border-bottom border-primary pb-2 mb-4 text-primary">PRODUCTS LIST</h2>
+
+            <!-- Search Section with ADD button -->
+            <div class="d-flex gap-2 mb-4">
+                <form class="d-flex" role="search" method="get" action="{% url 'search' %}" style="width:100%;">
+                    <input class="form-control me-2" name="query" type="search" placeholder="Search" aria-label="Search"/>
+                    <button class="btn btn-outline-success btn-primary text-white" type="submit">Search</button>
+                </form>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">+ADD PRODUCT</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive bg-white rounded shadow-sm">
+                <table class="table table-bordered table-hover mb-0">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th class="bg-primary text-white">NAME</th>
+                            <th class="bg-primary text-white">BRAND</th>
+                            <th class="bg-primary text-white">PRICE</th>
+                            <th class="bg-primary text-white">SKU</th>
+                            <th class="bg-primary text-white">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.sub_category_product_name|default:'-' }}</td>
+                            <td>{{ product.internal_brand|default:'-' }}</td>
+                            <td>₹{{ product.selling_price|default:'0' }}</td>
+                            <td>{{ product.sku|default:'-' }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#viewModal{{ product.id }}">
+                                         VIEW
+                                    </button>
+                                    <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal{{ product.id }}">
+                                         EDIT
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ product.id }}">
+                                        DELETE
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                No products found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-primary">Showing 1 to {{ products.count }} of {{ products.count }} entries</span>
+                <nav aria-label="Page navigation example">
+                  <ul class="pagination">
+                    <li class="page-item">
+                      <a class="page-link" href="#" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                      </a>
+                    </li>
+                    <li class="page-item"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                      <a class="page-link" href="#" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-primary">Rows per page:</span>
+                    <select class="form-select form-select-sm w-auto border-primary">
+                        <option>10</option>
+                        <option>25</option>
+                        <option>50</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addModalLabel">ADD PRODUCT INFO</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'add_Product' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Basic Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Basic Information</h5>
+
+                    <!-- Product Name -->
+<!--                    <div class="mb-3">-->
+<!--                        <label class="form-label fw-bold text-primary">Product Name:</label>-->
+<!--                        <input type="text" class="form-control" name="Product_Name" required>-->
+<!--                    </div>-->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Sub Category Product Name *</label>
+                        <select name="sub_category_product_name" id="add_sub_category_product_name" class="form-control"
+                                onchange="filterInternal(document.getElementById('add_category_product_type').value, this.value, 'add_internal_brand')" required>
+                            <option value="">Select Product Name</option>
+                            {% for sub in subcategories_product_name %}
+                            <option value="{{ sub.id }}" data-category="{{ sub.category_product_type.id }}">
+                                {{ sub.product_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        </div>
+                    </div>
+
+                    <!-- Short Description -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Product Short Description:</label>
+                        <textarea class="form-control" name="product_short_description" rows="2"></textarea>
+                    </div>
+
+                    <!-- Product Type -->
+<!--                    <div class="mb-3">-->
+<!--                        <label class="form-label fw-bold text-primary">Product Type:</label>-->
+<!--                        <select class="form-select" name="Product_Type" required>-->
+<!--                            <option value="">Select Type</option>-->
+<!--                            <option value="physical">Physical</option>-->
+<!--                            <option value="Digital">Digital</option>-->
+<!--                            <option value="Services">Services</option>-->
+<!--                        </select>-->
+<!--                    </div>-->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Category Product Type *</label>
+                        <select name="category_product_type" id="add_category_product_type" class="form-control"
+                                onchange="filterSubCategories(this.value, 'add_sub_category_product_name'); filterInternal(this.value, '', 'add_internal_brand')" required>
+                            <option value="">Select Product Type</option>
+                            {% for cat in categories_product_type %}
+                            <option value="{{ cat.id }}">{{ cat.product_type }}</option>
+                            {% endfor %}
+                        </select>
+                        </div>
+                    </div>
+                    <!-- Images Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Images</h5>
+
+                    <!-- Product Image & Barcode Image -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Product Image:</label>
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Barcode Image:</label>
+                            <input type="file" class="form-control" name="Barcode_Image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <!-- Brand & Model Number -->
+<!--                    <div class="row mb-3">-->
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Brand / Manufacturer:</label>-->
+<!--                            <input type="text" class="form-control" name="Brand">-->
+<!--                        </div>-->
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label fw-bold text-primary">Model Number:</label>-->
+<!--                            <input type="text" class="form-control" name="Model_Number">-->
+<!--                        </div>-->
+<!--                    </div>-->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-primary">Internal Brand *</label>
+                            <select name="internal_brand" id="add_internal_brand" class="form-control" required>
+                                <option value="">Select Brand</option>
+                                {% for brand in internal_brand %}
+                                <option value="{{ brand.id }}"
+                                        data-category="{{ brand.category_product_type.id }}"
+                                        data-subcategory="{{ brand.sub_category_product_name.id }}">
+                                    {{ brand.brand }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Model Number:</label>
+                            <input type="text" class="form-control" name="model_number">
+                        </div>
+                    </div>
+
+                    <!-- SKU & Barcode -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">SKU:</label>
+                            <input type="text" class="form-control" name="sku" value="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Barcode:</label>
+                            <input type="text" class="form-control" name="barcode">
+                        </div>
+                    </div>
+
+                    <!-- Pricing Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Pricing Information</h5>
+
+                    <!-- Base Price & Selling Price -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Base Price / MRP:</label>
+                            <input type="number" step="0.01" class="form-control" name="base_price" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category Discount value *</label>
+                            <select name="sub_category_discount_value" id="add_sub_category_discount_value" class="form-control" required>
+                                <option value="">Select Discount Value</option>
+                                {% for sub in subcategories_discount_value %}
+                                <option value="{{ sub.id }}" data-category="{{ sub.category_discount_type.id }}">
+                                    {{ sub.discount_value }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Discount Type & Discount Value -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category Discount Type *</label>
+                            <select name="category_discount_type" id="add_category_discount_type" class="form-control"
+                                    onchange="filterDiscountSubCategories(this.value, 'add_sub_category_discount_value')" required>
+                                <option value="">Select Discount Type</option>
+                                {% for cat in categories_discount_type %}
+                                <option value="{{ cat.id }}">{{ cat.discount_type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Selling Price:</label>
+                            <input type="number" step="0.01" class="form-control" name="selling_price" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Final Price & Cost Price -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Final Price:</label>
+                            <input type="number" step="0.01" class="form-control" name="final_price" value="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Cost Price:</label>
+                            <input type="number" step="0.01" class="form-control" name="cost_price" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Profit Margin -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Profit Margin:</label>
+                            <input type="number" step="0.01" class="form-control" name="profit_margin" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Tax Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Tax Information</h5>
+
+                    <!-- Tax Category & Tax Percentage -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category Tax Category *</label>
+                            <select name="sub_category_tax_category" id="add_sub_category_tax_category" class="form-control"
+                                    onchange="filterTaxInternal(document.getElementById('add_category_tax_type').value, this.value, 'add_internal_tax_percentage')" required>
+                                <option value="">Select Tax Category</option>
+                                {% for sub in subcategories_tax_category %}
+                                <option value="{{ sub.id }}" data-category="{{ sub.category_tax_type.id }}">
+                                    {{ sub.tax_category }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Internal Tax Percentage *</label>
+                            <select name="internal_tax_percentage" id="add_internal_tax_percentage" class="form-control" required>
+                                <option value="">Select Tax Percentage</option>
+                                {% for tax in internal_tax_percentage %}
+                                <option value="{{ tax.id }}"
+                                        data-category="{{ tax.category_tax_type.id }}"
+                                        data-subcategory="{{ tax.sub_category_tax_category.id }}">
+                                    {{ tax.tax_percentage }}%
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tax Type -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Category Tax Type *</label>
+                        <select name="category_tax_type" id="add_category_tax_type" class="form-control"
+                                onchange="filterTaxSubCategories(this.value, 'add_sub_category_tax_category'); filterTaxInternal(this.value, '', 'add_internal_tax_percentage')" required>
+                            <option value="">Select Tax Type</option>
+                            {% for cat in categories_tax_type %}
+                            <option value="{{ cat.id }}">{{ cat.tax_type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="text-center border-top pt-3 mt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE PRODUCT</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light">
+                <span class="text-primary fw-bold">ADD PRODUCT</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dynamic Modals for each product -->
+{% for product in products %}
+<!-- VIEW MODAL {{ product.id }} -->
+<div class="modal fade" id="viewModal{{ product.id }}" tabindex="-1" aria-labelledby="viewModalLabel{{ product.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="viewModalLabel{{ product.id }}">Product Information</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto; background-color: #f8f9fa;">
+                <!-- Main container with border -->
+                <div class="border p-4 bg-white rounded">
+                    <h4 class="text-primary">Product Details</h4>
+                    <p class="text-muted">Dashboard / Product Details</p>
+
+                    <!-- Product ID Alert -->
+                    <div class="alert alert-light border">
+                        <strong class="text-primary">Product ID:</strong> {{ product.id }}
+                    </div>
+
+                    <!-- Main Row - Left Column (Image) and Right Column (Details) -->
+                    <div class="row">
+                        <!-- Left Column - Images (col-md-4) -->
+                        <div class="col-md-4">
+                            <div class="card p-3">
+                                <!-- Main Product Image -->
+                                <img src="{% if product.image %}{{ product.image.url }}{% else %}/static/default-product.jpg{% endif %}" class="img-fluid mb-3" onerror="this.src='/static/default-product.jpg'">
+
+                                <!-- Three small images row -->
+                                <div class="d-flex justify-content-between mb-3">
+                                    <img src="{% if product.image %}{{ product.image.url }}{% else %}/static/default-product.jpg{% endif %}" width="90" height="100" style="object-fit:cover;" onerror="this.src='/static/default-product.jpg'">
+                                    <img src="{% if product.image %}{{ product.image.url }}{% else %}/static/default-product.jpg{% endif %}" width="90" height="100" style="object-fit:cover;" onerror="this.src='/static/default-product.jpg'">
+                                    <img src="{% if product.image %}{{ product.image.url }}{% else %}/static/default-product.jpg{% endif %}" width="90" height="100" style="object-fit:cover;" onerror="this.src='/static/default-product.jpg'">
+                                </div>
+
+                                <hr>
+
+                                <!-- Barcode Section -->
+                                <div class="d-flex align-items-center">
+                                    <div>
+                                        <p class="fw-bold text-primary mb-0">Barcode / QR Code</p>
+                                        <small class="text-muted">Auto-generated</small>
+                                    </div>
+                                    {% if product.barcode_image %}
+                                    <img src="{{ product.barcode_image.url }}" width="180" class="ms-auto">
+                                    {% else %}
+                                    <img src="/static/default-barcode.jpg" width="180" class="ms-auto" onerror="this.style.display='none'">
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - Product Details (col-md-8) -->
+                        <div class="col-md-8">
+                            <div class="card p-4">
+                                <!-- Product Name -->
+                                <p><strong class="text-primary">Product Name:</strong> {{ product.sub_category_product_name }}</p>
+                                <hr>
+
+                                <!-- Product Title and Short Description -->
+                                <h5>{{ product.sub_category_product_name }}</h5>
+                                <p class="text-muted">{{ product.product_short_description|default:'No short description available' }}</p>
+
+                                <hr>
+
+                                <!-- Product Full Description -->
+                                <h6 class="text-primary fw-bold">Product Full Description</h6>
+                                <p>{{ product.product_short_description|default:'No description available' }}</p>
+
+                                <hr>
+
+                                <!-- Product Type and Brand Row -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="fw-bold text-primary">Product Type</label>
+                                        <select class="form-select bg-light" disabled>
+                                            <option>{{ product.Product_Type|default:'physical' }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-bold text-primary">Brand</label>
+                                        <select class="form-select bg-light" disabled>
+                                            <option>{{ product.internal_brand|default:'Not specified' }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Base Price -->
+                                <p><strong class="text-primary">Base Price:</strong> ₹{{ product.base_price|default:'0' }}</p>
+
+                                <!-- Selling Price and Discount Type Row -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong class="text-primary">Selling Price:</strong> ₹{{ product.selling_price|default:'0' }}</p>
+                                    </div>
+                                    <div class="col-md-6 border-start">
+                                        <p><strong class="text-primary">Discount Type:</strong> {{ product.discount_type|default:'None' }}</p>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Final Price and Tax Row -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5><strong class="text-primary">Final Price:</strong> ₹{{ product.final_price|default:product.selling_price|default:'0' }}</h5>
+                                    </div>
+                                    <div class="col-md-6 border-start">
+                                        <p><strong class="text-primary">Tax:</strong> {{ product.tax_percentage|default:'0' }}%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Content Section -->
+                    <div class="card p-4 mt-4">
+                        <h6 class="fw-bold text-primary">Product Content</h6>
+                        <hr>
+                        <p class="text-muted">{{ product.product_short_description|default:'No content available' }}</p>
+                    </div>
+
+                    <!-- Gallery Images Section -->
+                    <h6 class="fw-bold text-primary mt-4">Gallery Images</h6>
+                    <div class="border p-3 position-relative bg-light" style="min-height: 200px;">
+                        <div class="d-flex overflow-hidden" style="gap: 20px;">
+                            {% for i in "1234567"|make_list %}
+                            <div style="min-width: 225px;">
+                                <img src="{% if product.image %}{{ product.image.url }}{% else %}/static/default-product.jpg{% endif %}" class="img-fluid border rounded" style="height: 180px; width: 100%; object-fit: cover;" onerror="this.src='/static/default-product.jpg'">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Video URL and Documents Section -->
+                    <div class="card p-4 mt-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong class="text-primary">Video URL:</strong>
+                                <p class="text-muted">N/A</p>
+                            </div>
+                            <div class="col-md-6 border-start">
+                                <strong class="text-primary">Documents:</strong><br>
+                                <input type="file" class="btn btn-outline-secondary btn-sm" value="Upload PDF" style="width:100px;" >
+                                <input type="file" class="btn btn-outline-secondary btn-sm" value="Upload DOC" style="width:100px;" >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT MODAL {{ product.id }} -->
+<div class="modal fade" id="editModal{{ product.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ product.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editModalLabel{{ product.id }}">EDIT PRODUCT</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <form method="POST" action="{% url 'EditProduct' product.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Basic Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Basic Information</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category Product Name *</label>
+                        <select name="sub_category_product_name" id="edit_sub_category_product_name_{{ product.id }}" class="form-control"
+                                onchange="filterInternal(document.getElementById('edit_category_product_type_{{ product.id }}').value, this.value, 'edit_internal_brand_{{ product.id }}')" required>
+                            <option value="">Select Product Name</option>
+                            {% for sub in subcategories_product_name %}
+                            <option value="{{ sub.id }}"
+                                    data-category="{{ sub.category_product_type.id }}"
+                                    {% if product.sub_category_product_name.id == sub.id %}selected{% endif %}>
+                                {{ sub.product_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Internal Brand *</label>
+                            <select name="internal_brand" id="edit_internal_brand_{{ product.id }}" class="form-control" required>
+                                <option value="">Select Brand</option>
+                                {% for brand in internal_brand %}
+                                <option value="{{ brand.id }}"
+                                        data-category="{{ brand.category_product_type.id }}"
+                                        data-subcategory="{{ brand.sub_category_product_name.id }}"
+                                        {% if product.internal_brand.id == brand.id %}selected{% endif %}>
+                                    {{ brand.brand }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Short Description</label>
+                        <textarea class="form-control" name="product_short_description" rows="2">{{ product.product_short_description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category Product Type *</label>
+                        <select name="category_product_type" id="edit_category_product_type_{{ product.id }}" class="form-control"
+                                onchange="filterSubCategories(this.value, 'edit_sub_category_product_name_{{ product.id }}'); filterInternal(this.value, '', 'edit_internal_brand_{{ product.id }}')" required>
+                            <option value="">Select Product Type</option>
+                            {% for cat in categories_product_type %}
+                            <option value="{{ cat.id }}"
+                                {% if product.category_product_type.id == cat.id %}selected{% endif %}>
+                                {{ cat.product_type }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Model Number</label>
+                            <input type="text" class="form-control" name="Model_Number" value="{{ product.Model_Number|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">SKU</label>
+                            <input type="text" class="form-control" name="sku" value="{{ product.sku|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Barcode</label>
+                            <input type="text" class="form-control" name="barcode" value="{{ product.barcode|default:'' }}">
+                        </div>
+                    </div>
+
+                    <!-- Pricing Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Pricing Information</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Base Price/MRP (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="base_price" value="{{ product.base_price|default:'0' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category Discount value *</label>
+                            <select name="sub_category_discount_value" id="edit_sub_category_discount_value_{{ product.id }}" class="form-control" required>
+                                <option value="">Select Discount value</option>
+                                {% for sub in subcategories_discount_value %}
+                                <option value="{{ sub.id }}"
+                                        data-category="{{ sub.category_discount_type.id }}"
+                                        {% if product.sub_category_discount_value.id == sub.id %}selected{% endif %}>
+                                    {{ sub.discount_value }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Category Discount Type *</label>
+                            <select name="category_discount_type" id="edit_category_discount_type_{{ product.id }}" class="form-control"
+                                    onchange="filterDiscountSubCategories(this.value, 'edit_sub_category_discount_value_{{ product.id }}')" required>
+                                <option value="">Select Discount Type</option>
+                                {% for cat in categories_discount_type %}
+                                <option value="{{ cat.id }}"
+                                    {% if product.category_discount_type.id == cat.id %}selected{% endif %}>
+                                    {{ cat.discount_type }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Selling Price</label>
+                            <input type="number" step="0.01" class="form-control" name="selling_price" value="{{ product.selling_price|default:'0' }}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Final Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="final_price" value="{{ product.final_price|default:'0' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Cost Price (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="cost_price" value="{{ product.cost_price|default:'0' }}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Profit Margin (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="profit_margin" value="{{ product.profit_margin|default:'0' }}" >
+                        </div>
+                    </div>
+
+                    <!-- Tax Information Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Tax Information</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Sub Category Tax Category *</label>
+                            <select name="sub_category_tax_category" id="edit_sub_category_tax_category_{{ product.id }}" class="form-control"
+                                    onchange="filterTaxInternal(document.getElementById('edit_category_tax_type_{{ product.id }}').value, this.value, 'edit_internal_tax_percentage_{{ product.id }}')" required>
+                                <option value="">Select Tax Category</option>
+                                {% for sub in subcategories_tax_category %}
+                                <option value="{{ sub.id }}"
+                                        data-category="{{ sub.category_tax_type.id }}"
+                                        {% if product.sub_category_tax_category.id == sub.id %}selected{% endif %}>
+                                    {{ sub.tax_category }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Internal Tax Percentage *</label>
+                            <select name="internal_tax_percentage" id="edit_internal_tax_percentage_{{ product.id }}" class="form-control" required>
+                                <option value="">Select Tax Percentage</option>
+                                {% for tax in internal_tax_percentage %}
+                                <option value="{{ tax.id }}"
+                                        data-category="{{ tax.category_tax_type.id }}"
+                                        data-subcategory="{{ tax.sub_category_tax_category.id }}"
+                                        {% if product.internal_tax_percentage.id == tax.id %}selected{% endif %}>
+                                    {{ tax.tax_percentage }}%
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-primary">Category Tax Type *</label>
+                        <select name="category_tax_type" id="edit_category_tax_type_{{ product.id }}" class="form-control"
+                                onchange="filterTaxSubCategories(this.value, 'edit_sub_category_tax_category_{{ product.id }}'); filterTaxInternal(this.value, '', 'edit_internal_tax_percentage_{{ product.id }}')" required>
+                            <option value="">Select Tax Type</option>
+                            {% for cat in categories_tax_type %}
+                            <option value="{{ cat.id }}"
+                                {% if product.category_tax_type.id == cat.id %}selected{% endif %}>
+                                {{ cat.tax_type }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Images Section -->
+                    <h5 class="text-primary border-bottom pb-2 mb-3">Images</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Product Image</label>
+                            {% if product.image %}
+                            <div class="bg-light p-2 border rounded mb-2">
+                                <p class="mb-2 fw-bold">Current Image:</p>
+                                <img src="{{ product.image.url }}" class="img-thumbnail" style="max-width:100px;">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary">Barcode Image</label>
+                            {% if product.barcode_image %}
+                            <div class="bg-light p-2 border rounded mb-2">
+                                <p class="mb-2 fw-bold">Current Barcode:</p>
+                                <img src="{{ product.barcode_image.url }}" class="img-thumbnail" style="max-width:100px;">
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="Barcode_Image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="text-center border-top pt-3">
+                        <button type="submit" class="btn btn-primary px-4">SAVE CHANGES</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light">
+                <span class="text-primary fw-bold">EDIT PRODUCT</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE MODAL {{ product.id }} -->
+<div class="modal fade" id="deleteModal{{ product.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ product.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="deleteModalLabel{{ product.id }}">DELETE PRODUCT</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Are you sure you want to permanently delete this product?
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body d-flex gap-3">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" style="width:80px; height:80px; object-fit:cover;" class="border" onerror="this.style.display='none'">
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold mb-2">{{ product.sub_category_product_name|default:'Unknown Product' }}</h6>
+                            <p class="mb-1 text-muted">Brand: {{ product.internal_brand|default:'Not specified' }}</p>
+                            <p class="mb-0 text-muted">SKU: {{ product.sku|default:'Not available' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'productDelete' product.id %}">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <button type="submit" class="btn btn-danger px-4">DELETE</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">CANCEL</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light">
+                <span class="text-primary fw-bold">DELETE PRODUCT</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Bootstrap JS Bundle (required for modal functionality) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+<script>
+    // ===============================
+    // PRODUCT: Category -> SubCategory
+    // ===============================
+    function filterSubCategories(categoryId, subCategorySelectId) {
+        let subCategorySelect = document.getElementById(subCategorySelectId);
+        let options = subCategorySelect.querySelectorAll('option');
+
+        options.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+                return;
+            }
+
+            if (option.getAttribute('data-category') === categoryId) {
+                option.style.display = "block";
+            } else {
+                option.style.display = "none";
+            }
+        });
+
+        subCategorySelect.value = "";
+    }
+
+    // ===============================
+    // PRODUCT: Internal Brand
+    // ===============================
+    function filterInternal(categoryId, subCategoryId, internalSelectId) {
+        let internalSelect = document.getElementById(internalSelectId);
+        let options = internalSelect.querySelectorAll('option');
+
+        options.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+                return;
+            }
+
+            let optionCategory = option.getAttribute('data-category');
+            let optionSubCategory = option.getAttribute('data-subcategory');
+
+            if (categoryId === optionCategory && subCategoryId === optionSubCategory) {
+                option.style.display = "block";
+            } else {
+                option.style.display = "none";
+            }
+        });
+
+        internalSelect.value = "";
+    }
+
+    // ===============================
+    // TAX: Category -> SubCategory
+    // ===============================
+    function filterTaxSubCategories(categoryId, subCategorySelectId) {
+        let subCategorySelect = document.getElementById(subCategorySelectId);
+        let options = subCategorySelect.querySelectorAll('option');
+
+        options.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+                return;
+            }
+
+            if (option.getAttribute('data-category') === categoryId) {
+                option.style.display = "block";
+            } else {
+                option.style.display = "none";
+            }
+        });
+
+        subCategorySelect.value = "";
+    }
+
+    // ===============================
+    // TAX: Internal Tax Percentage
+    // ===============================
+    function filterTaxInternal(categoryId, subCategoryId, internalSelectId) {
+        let internalSelect = document.getElementById(internalSelectId);
+        let options = internalSelect.querySelectorAll('option');
+
+        options.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+                return;
+            }
+
+            let optionCategory = option.getAttribute('data-category');
+            let optionSubCategory = option.getAttribute('data-subcategory');
+
+            if (categoryId === optionCategory && subCategoryId === optionSubCategory) {
+                option.style.display = "block";
+            } else {
+                option.style.display = "none";
+            }
+        });
+
+        internalSelect.value = "";
+    }
+
+    // ===============================
+    // DISCOUNT: Category -> SubCategory
+    // ===============================
+    function filterDiscountSubCategories(categoryId, subCategorySelectId) {
+        let subCategorySelect = document.getElementById(subCategorySelectId);
+        let options = subCategorySelect.querySelectorAll('option');
+
+        options.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+                return;
+            }
+
+            if (option.getAttribute('data-category') === categoryId) {
+                option.style.display = "block";
+            } else {
+                option.style.display = "none";
+            }
+        });
+
+        subCategorySelect.value = "";
+    }
+
+    // ===============================
+    // PAGE LOAD FOR EDIT MODALS
+    // ===============================
+    document.addEventListener("DOMContentLoaded", function () {
+        {% for product in products %}
+            // Product
+            filterSubCategories(
+                "{{ product.category_product_type.id|default:'' }}",
+                "edit_sub_category_product_name_{{ product.id }}"
+            );
+
+            filterInternal(
+                "{{ product.category_product_type.id|default:'' }}",
+                "{{ product.sub_category_product_name.id|default:'' }}",
+                "edit_internal_brand_{{ product.id }}"
+            );
+
+            // Tax
+            filterTaxSubCategories(
+                "{{ product.category_tax_type.id|default:'' }}",
+                "edit_sub_category_tax_category_{{ product.id }}"
+            );
+
+            filterTaxInternal(
+                "{{ product.category_tax_type.id|default:'' }}",
+                "{{ product.sub_category_tax_category.id|default:'' }}",
+                "edit_internal_tax_percentage_{{ product.id }}"
+            );
+
+            // Discount
+            filterDiscountSubCategories(
+                "{{ product.category_discount_type.id|default:'' }}",
+                "edit_sub_category_discount_value_{{ product.id }}"
+            );
+        {% endfor %}
+    });
+</script>
+{% endblock %}

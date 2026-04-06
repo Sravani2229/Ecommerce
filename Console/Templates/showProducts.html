@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!--    <h3 style="text-align: center">ECommerce</h3>-->
+    <div class="container">
+    <div class="mb-3">
+            <a href="{% url 'productList' %}" class="btn btn-primary">VIEW PRODUCTS LIST</a>
+        </div>
+        {% if products %}
+        <div class="row">
+            {% for product in products %}
+            <div class="col-md-3">
+            <br>
+                <div class="card" style="width: 18rem; height:30rem;">
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="...">
+                    <a href="{% url 'ProductDetails' product.id %}">
+{#            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.sub_category_product_name }}">#}
+        </a>
+                    <div class="card-body">
+                    <h5 class="card-title">{{ product.sub_category_product_name }}</h5>
+                    <h4 class="card-subtitle">{{ product.selling_price }}</h4>
+                        <p class="card-text">{{ product.internal_brand }}</p>
+                        <a href="{% url 'ProductDetails' product.id %}" class="btn btn-primary">Go somewhere</a>
+                    </div>
+                </div>
+        </div>
+        {% endfor %}
+    </div>
+        {% else %}
+        <p style="color: red">....No products Found......</p>
+{% endif %}
+    </div>
+
+<!-- ✅ PAGINATION -->
+<nav aria-label="Page navigation">
+    <div class="d-flex justify-content-center mt-4">
+
+        {% if products.has_other_pages %}
+        <ul class="pagination">
+
+            <!-- PREVIOUS -->
+            {% if products.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ products.previous_page_number }}">Previous</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Previous</span>
+                </li>
+            {% endif %}
+
+            <!-- PAGE NUMBERS -->
+            {% for i in products.paginator.page_range %}
+                {% if products.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            <!-- NEXT -->
+            {% if doctors.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ products.next_page_number }}">Next</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Next</span>
+                </li>
+            {% endif %}
+
+        </ul>
+        {% endif %}
+
+    </div>
+</nav>
+
+{% endblock %}
